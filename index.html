@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Cricket Clash</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#07130d;font-family:Impact,"Arial Black",sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 3px 0 #09251b}
+.topbar{position:absolute;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);width:min(92%,920px);display:flex;justify-content:space-between;align-items:flex-start}
+.scorebox{background:rgba(4,27,20,.92);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 18px;box-shadow:0 8px 25px rgba(0,0,0,.25)}
+.label{font-family:Arial,sans-serif;font-size:10px;font-weight:900;letter-spacing:2px;color:#9ed0bd;text-transform:uppercase}.score{font-size:34px;line-height:1}.overs{font-size:15px;color:#ffd447;margin-top:4px}
+.target{text-align:right}.target .score{color:#ffd447;font-size:28px}
+#controls{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92%,680px);display:flex;justify-content:center;align-items:center;gap:10px}
+.control{pointer-events:auto;border:2px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(6,38,28,.92);color:white;height:52px;min-width:84px;font-family:Arial,sans-serif;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.control:active{transform:translateY(2px)}
+#shotBtn{height:64px;width:150px;border-radius:32px;border:3px solid #fff0;background:linear-gradient(135,#ff5a36,#c91d26);font-size:17px;letter-spacing:1px;box-shadow:0 7px 0 #74151a,0 12px 25px rgba(0,0,0,.35)}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(rgba(5,28,20,.1),rgba(5,28,20,.55));z-index:5}
+.card{width:min(430px,86vw);text-align:center;background:rgba(5,27,20,.94);border:2px solid rgba(255,255,255,.16);border-radius:24px;padding:30px 24px;color:white;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card h1{font-size:52px;line-height:.9;margin:0 0 12px;letter-spacing:-2px}.card h1 span{color:#ffd447}.card p{font-family:Arial,sans-serif;color:#c4d8d0;margin:0 0 20px}.primary{pointer-events:auto;border:0;border-radius:14px;padding:15px 28px;background:#ffd447;color:#16251d;font-family:Arial,sans-serif;font-size:16px;font-weight:1000;cursor:pointer;box-shadow:0 6px 0 #bd8e20}.hidden{display:none!important}
+#event{position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);font-size:clamp(42px,7vw,82px);color:#ffd447;text-align:center;opacity:0;transition:opacity .12s}.pop{animation:pop .8s ease-out}@keyframes pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}18%{opacity:1}100%{transform:translate(-50%,-65%) scale(1);opacity:0}}
+@media(max-width:600px){.topbar{top:max(10px,env(safe-area-inset-top));width:94%}.scorebox{padding:8px 10px}.score{font-size:27px}.target .score{font-size:22px}.overs{font-size:12px}#controls{bottom:max(10px,env(safe-area-inset-bottom));gap:6px}.control{min-width:62px;height:46px}#shotBtn{height:58px;width:124px}.card h1{font-size:44px}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><div class="topbar"><div class="scorebox"><div class="label">Target</div><div class="score"><span id="score">0</span>/<span id="wickets">0</span></div><div class="overs"><span id="balls">0</span> BALLS</div></div><div class="scorebox target"><div class="label">Need</div><div class="score"><span id="need">24</span> RUNS</div></div></div><div id="event">SIX!</div><div id="controls"><button class="control" id="left">◀ LEFT</button><button class="control" id="shotBtn">HIT!</button><button class="control" id="right">RIGHT ▶</button></div></div>
+<div id="overlay"><div class="card"><h1>CRICKET <span>CLASH</span></h1><p>Chase 24 runs in 12 balls.<br>Move into the ball's line, then swing!</p><button class="primary" id="start">START INNING</button></div></div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d');let W,H,dpr;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const scoreEl=document.getElementById('score'),wicketEl=document.getElementById('wickets'),ballsEl=document.getElementById('balls'),needEl=document.getElementById('need'),overlay=document.getElementById('overlay'),eventEl=document.getElementById('event');
+let state='menu',score=0,wickets=0,balls=0,aim=0,ball={t:0,x:0,z:0,active:false,miss:false},particles=[],crowd=[];
+for(let i=0;i<150;i++)crowd.push({x:Math.random(),y:Math.random(),c:['#ef513e','#f3c32f','#78b8a4','#dfe7d9'][Math.floor(Math.random()*4)]});
+function reset(){score=0;wickets=0;balls=0;aim=0;ball.active=false;ball.t=0;particles=[];update();overlay.classList.add('hidden');state='playing';serve()}
+function update(){scoreEl.textContent=score;wicketEl.textContent=wickets;ballsEl.textContent=balls;needEl.textContent=Math.max(0,24-score)}
+function serve(){if(state!='playing')return;if(balls>=12||score>=24){end();return}ball={active:true,t:0,x:(Math.random()<.5?-1:1)*(Math.random()*0.65),z:0,miss:false};ball.speed=.012+Math.min(balls*.0005,.004)+Math.random()*.003}
+function swing(){if(state!='playing'||!ball.active)return;const diff=Math.abs(ball.x-aim),hit=diff<.42;if(hit){ball.active=false;balls++;let runs=diff<.11?6:diff<.24?4:2+Math.floor(Math.random()*2);score+=runs;if(runs>=6)showEvent('SIX!',true);else if(runs>=4)showEvent('FOUR!',true);else showEvent(runs+' RUNS',true);burst(runs>=6?'#ffd447':'#fff');update();setTimeout(serve,850)}else{ball.miss=true;showEvent('BEATEN');}}
+function showEvent(t,big){eventEl.textContent=t;eventEl.classList.remove('pop');void eventEl.offsetWidth;eventEl.classList.add('pop')}
+function end(){state='over';const won=score>=24;overlay.queryContent;overlay.innerHTML=`<div class="card"><h1>${won?'YOU <span>WIN!</span>':'<span>OUT!</span>'}</h1><p>${score} runs from ${balls} balls</p><button class="primary" id="again">PLAY AGAIN</button></div>`;overlay.classList.remove('hidden');document.getElementById('again').onclick=()=>location.reload()}
+function burst(color){for(let i=0;i<45;i++)particles.push({x:W*.5,y:H*.7,vx:(Math.random()-1.5)*8,vy:-2-Math.random()*9,life:1,c:color})}
+function wicket(){ball.active=false;balls++;wickets++;showEvent('WICKET!');update();setTimeout(serve,900)}
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')aim-=.08;if(e.key==='ArrowRight'||e.key==='d')aim+=.08;if(e.key===' '||e.key==='Enter')swing();aim=Math.max(-.95,Math.min(.95,aim))});
+document.getElementById('left').onpointerdown=e=>{e.prevent;aim-=.18};document.getElementById('right').onpointerdown=e=>{e.prevent;aim+=.18};document.getElementById('shotBtn').onpointerdown=e=>{e.prevent; swing()};document.getElementById('start').onclick=reset;
+let pointer=false;c.addEventListener('pointerdown',e=>{pointer=true;aim=(e.clientX/W-.5)*1.8; if(e.clientY>H*.72)swing()});c.addEventListener('pointermove',e=>{if(pointer)aim=(e.clientX/W-.5)*1.8});addEventListener('pointerup',()=>pointer=false);
+function project(x,z){const horizon=H*.31,nearY=H*.78,scale=.12+(1-.12)*z,pitchX=W*.5+x*(W*.23)*z;let y=horizon+(nearY-horizon)*z;return{x:pitchX,y,scale}}
+function draw(){let now=requestAnimationFrame(draw);ctx.clearRect(0,0,W,H);
+// sky
+let sky=ctx.createLinearGradient(0,0,0,H*.55);sky.addColorStop(0,'#8bd0ea');sky.addColorStop(1,'#e9d88f');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+// stadium bands
+ctx.fillStyle='#2a5b46';ctx.beginPath();ctx.moveTo(0,H*.18);ctx.quadraticCurveTo(W*.5,H*.05,W,H*.18);ctx.lineTo(W,H*.43);ctx.lineTo(0,H*.43);ctx.fill();
+ctx.fillStyle='#eee6c9';ctx.fillRect(0,H*.22,W,H*.025);ctx.fillStyle='#18372d';ctx.fillRect(0,H*.25,W,H*.12);
+crowd.forEach(p=>{ctx.fillStyle=p.c;ctx.fillRect(p.x*W,H*.255+p.y*H*.09,Math.max(2,W*.002),Math.max(3,H*.008))});
+// pitch
+ctx.fillStyle='#b9a86d';ctx.beginPath();ctx.moveTo(W*.38,H*.34);ctx.lineTo(W*.62,H*.34);ctx.lineTo(W*.88,H*.82);ctx.lineTo(W*.12,H*.82);ctx.closePath();ctx.fill();ctx.fillStyle='#d0c180';ctx.beginPath();ctx.moveTo(W*.41,H*.34);ctx.lineTo(W*.59,H*.34);ctx.lineTo(W*.72,H*.82);ctx.lineTo(W*.28,H*.82);ctx.fill();
+// boundary
+ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W*.12,H*.82);ctx.quadraticCurveTo(W*.5,H*.87,W*.88,H*.82);ctx.stroke();
+// aim line
+ctx.strokeStyle='rgba(255,212,71,.38)';ctx.setLineDash([6,8]);ctx.beginPath();ctx.moveTo(W*.5,H*.72);ctx.lineTo(W*.5+aim*W*.16,H*.48);ctx.stroke();ctx.setLineDash([]);
+// bowler
+const bowlerY=H*.36,bx=W*.5;ctx.fillStyle='#e9e4d4';ctx.beginPath();ctx.arc(bx,bowlerY,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#b94d32';ctx.fillRect(bx-10,bowlerY+10,20,38);ctx.fillStyle='#263b33';ctx.fillRect(bx-9,bowlerY+48,7,24);ctx.fillRect(bx+3,bowlerY+48,7,24);
+// ball
+if(ball.active){ball.t+=ball.speed;ball.z=Math.min(1,ball.t);let p=project(ball.x,ball.z);ctx.fillStyle='#df382e';ctx.beginPath();ctx.arc(p.x,p.y,5+7*p.scale,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(p.x-2*p.scale,p.y-2*p.scale,2*p.scale,0,Math.PI*2);ctx.fill();if(!ball.miss&&ball.z>=.97){ball.z=.97;wicket()}}
+// batsman
+const bx2=W*.5+aim*W*.17,by=H*.72;ctx.save();ctx.translate(bx2,by);ctx.fillStyle='#d9c56f';ctx.fillRect(-18,-70,36,54);ctx.fillStyle='#f1bd91';ctx.beginPath();ctx.arc(0,-80,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#263b33';ctx.beginPath();ctx.moveTo(-20,-95);ctx.quadraticCurveTo(0,-108,20,-95);ctx.lineTo(17,-87);ctx.lineTo(-17,-87);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-18,-16,12,34);ctx.fillRect(7,-16,12,34);ctx.rotate(.55);ctx.fillStyle='#d4ae59';ctx.fillRect(18,-56,8,82);ctx.fillStyle='#f2e7c1';ctx.fillRect(19,-57,7,12);ctx.restore();
+// wickets
+ctx.fillStyle='#eee0b4';for(let i=-1;i<=1;i++){ctx.fillRect(W*.5+i*8,H*.62,5,62)}ctx.fillRect(W*.5-18,H*.62,36,5);
+// particles
+particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,5,5);p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.life-=.018});ctx.globalAlpha=1;particles=particles.filter(p=>p.life>0)
+}draw();
+</script></body></html>
