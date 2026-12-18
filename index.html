@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#071b19">
+  <title>Cricket Legends 3D</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="app">
+    <section id="setup" class="screen setup-screen">
+      <div class="setup-backdrop"></div>
+      <header class="brand"><div class="brand-mark">CL<span>3D</span></div><div><div class="eyebrow">THE GAME IS YOURS</div><h1>CRICKET <em>LEGENDS</em></h1></div></header>
+      <div class="setup-content">
+        <div class="setup-copy"><div class="live-pill"><i></i> OFFLINE MATCH</div><h2>Own the<br><span>moment.</span></h2><p>Step into the middle. Set your field, read the bowler and write your own finish.</p><div class="feature-row"><span>✦&nbsp; Play anywhere</span><span>✦&nbsp; No connection needed</span></div></div>
+        <section class="setup-card">
+          <div class="step-heading"><span>01</span><div><small>CHOOSE YOUR SIDE</small><h3>Pick your team</h3></div></div>
+          <div class="team-options" role="group" aria-label="Choose your team">
+            <button class="team-card selected" data-team="India"><span class="flag india-flag"><i></i></span><b>INDIA</b><small>THE MEN IN BLUE</small><span class="check">✓</span></button>
+            <button class="team-card" data-team="Australia"><span class="flag aus-flag">✦</span><b>AUSTRALIA</b><small>THE BAGGY GREENS</small><span class="check">✓</span></button>
+          </div>
+          <div class="step-heading compact"><span>02</span><div><small>SET THE CHALLENGE</small><h3>Match length</h3></div></div>
+          <div class="overs-options" role="group" aria-label="Overs per innings">
+            <button class="over-option selected" data-overs="2"><b>2</b><small>QUICK</small></button><button class="over-option" data-overs="5"><b>5</b><small>SHORT</small></button><button class="over-option" data-overs="10"><b>10</b><small>CLASSIC</small></button><button class="over-option" data-overs="20"><b>20</b><small>T20</small></button>
+          </div>
+          <label class="player-select-label" for="player-select"><span>03 &nbsp; YOUR PLAYER</span><select id="player-select" aria-label="Choose your player"></select></label>
+          <button id="start-match" class="primary-button">ENTER THE ARENA <span>→</span></button>
+          <div class="setup-foot"><span>◈ &nbsp;LOCAL CAREER SAVED ON DEVICE</span><span>v1.0</span></div>
+        </section>
+      </div>
+      <footer class="setup-footer"><span>CRICKET, CRAFTED FOR THE BIG MOMENTS</span><span>© LEGENDS ARE MADE HERE</span></footer>
+    </section>
+    <section id="game" class="screen game-screen hidden">
+      <header class="game-topbar"><button id="home-button" class="icon-button" aria-label="Return to menu">⌂</button><div class="game-brand"><span class="mini-mark">CL</span><span>CRICKET <b>LEGENDS</b></span></div><div class="match-tag"><i></i> EXHIBITION MATCH</div><button id="pause-button" class="icon-button" aria-label="Pause match">Ⅱ</button></header>
+      <div class="arena">
+        <canvas id="stadium" aria-label="Animated cricket stadium"></canvas>
+        <div class="score-hud"><div class="innings-label"><span id="innings-name">1ST INNINGS</span><span class="live-dot"></span><span id="game-state">READY</span></div><div class="score-main"><div><strong id="runs">0</strong><span class="slash">/</span><strong id="wickets">0</strong></div><div class="overs-block"><small>OVERS</small><b id="overs">0.0</b></div></div><div class="score-details"><span id="batting-team">INDIA</span><span class="detail-divider"></span><span id="required-rate">CRR 0.00</span><span class="detail-divider target-divider hidden"></span><span id="target" class="target-divider hidden">TARGET —</span></div><div class="over-balls" id="over-balls"></div></div>
+        <div id="delivery-callout" class="delivery-callout"><span class="callout-kicker">THE NEXT BALL</span><b>Ready when you are</b></div>
+        <div class="camera-label"><span>◉</span> BROADCAST CAM <span class="cam-line"></span></div>
+      </div>
+      <section class="control-deck">
+        <div class="player-strip"><div class="player-card"><div class="player-avatar batter-avatar">B</div><div><small>ON STRIKE</small><b id="batter-name">Your batter</b><span id="batter-stats">0 (0)</span></div><div class="player-rating"><b>86</b><small>OVR</small></div></div><div class="vs-divider">VS</div><div class="player-card bowler-card"><div class="player-avatar bowler-avatar">P</div><div><small>THE BOWLER</small><b id="bowler-name">Opponent</b><span id="bowler-stats">0.0 ov · 0 runs</span></div><div class="player-rating"><b>82</b><small>OVR</small></div></div><div class="need-run hidden" id="need-run"><small>TO WIN</small><b id="runs-needed">0</b></div></div>
+        <div id="batting-controls" class="controls-row">
+          <div class="control-label"><span>01</span><div><small>READ IT. TIME IT.</small><b>Choose your shot</b></div><div class="timing-meter"><div class="timing-track"><i id="timing-fill"></i><span id="timing-marker"></span></div><small id="timing-label">WAIT FOR THE BALL</small></div></div>
+          <div class="shot-grid"><button class="shot-button" data-shot="defend"><span class="shot-icon">◈</span><b>DEFEND</b><small>Safe hands</small></button><button class="shot-button" data-shot="drive"><span class="shot-icon">↗</span><b>STRAIGHT</b><small>Classic drive</small></button><button class="shot-button" data-shot="cover"><span class="shot-icon">➚</span><b>COVER</b><small>Find the gap</small></button><button class="shot-button" data-shot="pull"><span class="shot-icon">↶</span><b>PULL</b><small>Play it square</small></button><button class="shot-button" data-shot="cut"><span class="shot-icon">⤴</span><b>CUT</b><small>Late &amp; wide</small></button><button class="shot-button" data-shot="loft"><span class="shot-icon">⌁</span><b>LOFT</b><small>Clear the rope</small></button><button class="shot-button" data-shot="sweep"><span class="shot-icon">⌒</span><b>SWEEP</b><small>Against spin</small></button></div>
+        </div>
+        <div id="bowling-controls" class="controls-row hidden">
+          <div class="control-label"><span>02</span><div><small>SET THE DELIVERY</small><b>Pick your ball</b></div><div class="aim-control"><small>LINE</small><button data-aim="leg">◀</button><b id="aim-label">MIDDLE</b><button data-aim="off">▶</button></div></div>
+          <div class="bowling-panel"><div class="delivery-types"><button class="delivery-option selected" data-delivery="fast"><b>FAST</b><small>PACE · 142 KPH</small></button><button class="delivery-option" data-delivery="swing"><b>SWING</b><small>MOVE IT LATE</small></button><button class="delivery-option" data-delivery="spin"><b>SPIN</b><small>TURN &amp; TRICK</small></button><button class="delivery-option" data-delivery="yorker"><b>YORKER</b><small>AT THE TOES</small></button><button class="delivery-option" data-delivery="bouncer"><b>BOUNCER</b><small>TEST THE BATTER</small></button><button class="delivery-option" data-delivery="slower"><b>SLOWER</b><small>TAKE THE PACE OFF</small></button></div><div class="power-box"><div class="power-top"><small>DELIVERY POWER</small><b id="power-label">76%</b></div><input id="power-slider" type="range" min="35" max="100" value="76" aria-label="Delivery power"><button id="bowl-button" class="primary-button bowl-button">BOWL <span>→</span></button></div></div>
+        </div>
+        <div class="bottom-hint"><span id="hint-text">TAP A SHOT WHEN THE BALL IS IN THE WINDOW</span><span>PAUSE <kbd>ESC</kbd></span></div>
+      </section>
+    </section>
+    <div id="modal-layer" class="modal-layer hidden"><section id="toss-modal" class="modal-card hidden"><div class="modal-symbol">✦</div><small>THE TOSS</small><h2 id="toss-title">Heads or tails?</h2><p id="toss-copy">The coin is up. Choose how you want to take on this match.</p><button id="toss-bat" class="primary-button">BAT FIRST <span>↗</span></button><button id="toss-bowl" class="primary-button toss-secondary">BOWL FIRST <span>↗</span></button></section><section id="pause-modal" class="modal-card hidden"><div class="modal-symbol">Ⅱ</div><small>MATCH PAUSED</small><h2>Take a breather.</h2><p>Your innings is safe. Jump back in whenever you're ready.</p><button id="resume-button" class="primary-button">RESUME MATCH <span>→</span></button><button id="quit-button" class="text-button">END MATCH &amp; RETURN TO MENU</button></section><section id="result-modal" class="modal-card result-card hidden"><div class="result-confetti">✦ &nbsp; ✦ &nbsp; ✦</div><small id="result-kicker">MATCH COMPLETE</small><h2 id="result-title">What a finish.</h2><p id="result-subtitle">A match to remember.</p><div class="result-score"><div><small id="result-team-a">INDIA</small><b id="result-score-a">0/0</b></div><span>—</span><div><small id="result-team-b">AUSTRALIA</small><b id="result-score-b">0/0</b></div></div><div class="career-note" id="career-note">CAREER RECORD UPDATED</div><button id="new-match-button" class="primary-button">PLAY AGAIN <span>→</span></button><button id="menu-button" class="text-button">MAIN MENU</button></section></div>
+    <div id="toast" class="toast" role="status"></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
